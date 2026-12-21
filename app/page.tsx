@@ -25,6 +25,7 @@ export interface TreeNodeData {
   notes: string;
   position: [number, number, number];
   recordChecklist: RecordChecklistItem[];
+  crestPlaceholder?: string;
   children?: TreeNodeData[];
 }
 
@@ -41,6 +42,7 @@ export const DYNASTIC_ROOT_TREE: TreeNodeData = {
   notes:
     "Requires primary records and at least two distinct corroborating sources before promoting relationships to ETCHED_GOLD. This is the root of the estate and heirship inquiry.",
   position: [0, 0, 0],
+  crestPlaceholder: "Ancestral Seal",
   recordChecklist: [
     {
       id: "chk-wl-1",
@@ -68,6 +70,7 @@ export const DYNASTIC_ROOT_TREE: TreeNodeData = {
       notes:
         "Check Alabama death certificate (Form HS14; filed since 1908; 25+ year rule $15 first copy + $6 extra or VitalChek with extra fee; under 25 close relatives with ID), Jefferson County marriage record, 1950 Census, and whether 'Eddie Briggs' among siblings is a duplicate/alias or separate child.",
       position: [-3.4, 2.8, 1.2],
+      crestPlaceholder: "Stewart–Briggs Crest",
       recordChecklist: [
         {
           id: "chk-em-1",
@@ -95,6 +98,7 @@ export const DYNASTIC_ROOT_TREE: TreeNodeData = {
           notes:
             "Verify marriage record, death certificate, and any military service records without putting SSNs in chat or email.",
           position: [-5.8, 4.9, 2.0],
+          crestPlaceholder: "Stewart Seal",
           recordChecklist: [
             {
               id: "chk-es-1",
@@ -118,6 +122,7 @@ export const DYNASTIC_ROOT_TREE: TreeNodeData = {
           notes:
             "Confirm parents, birth/death years, living status, Root's direct line, Frank Alanso Johnson surname variance, 'Eddie' alias vs. separate sibling, and the unnamed 9th child via 1950 Census and siblings' death certificates (oldest first).",
           position: [-1.4, 5.1, -1.4],
+          crestPlaceholder: "Sibling Line Seal",
           recordChecklist: [
             {
               id: "chk-ns-1",
@@ -148,6 +153,7 @@ export const DYNASTIC_ROOT_TREE: TreeNodeData = {
       notes:
         "Mary Philips (great-great-grandmother), George Philips, and Daisy 'Daz' Philips (house candy store); Anna Ruth Briggs (worked at schoolhouse a lifetime and held land). Check Jefferson County Probate land/estates (Landmark Web), tax assessor/tax status, BLM GLO patents, and Alabama Heirs Property / Auburn HE-0852 guidance.",
       position: [3.4, 2.9, -1.1],
+      crestPlaceholder: "Philips Land Seal",
       recordChecklist: [
         {
           id: "chk-ar-1",
@@ -169,11 +175,11 @@ export const DYNASTIC_ROOT_TREE: TreeNodeData = {
 
 const OVERLAY_BRIEF: Record<OverlayType, string> = {
   LEGAL_ESTATE:
-    "Check owner of record, tax status, wills/estates (1852–1954 catalog), BLM GLO patents, and Alabama Uniform Partition / Auburn HE-0852 heirs property steps with counsel. This overlay focuses on estate and land questions.",
+    "Owner of record, tax status, wills and estates (1852–1954 catalog), BLM GLO patents, Alabama Uniform Partition and Auburn HE-0852 heirs-property steps with counsel. This is the land and estate layer.",
   CORROBORATION:
-    "At least 2 distinct primary records are required before promoting a relationship to ETCHED_GOLD; single-record or draft leads stay in PROFOUND_GLOW or PENDING. Evidence gate is non-negotiable.",
+    "Two distinct primary records are required before any relationship reaches ETCHED_GOLD. Single-record or draft leads remain PROFOUND_GLOW or PENDING. The evidence gate is the craft itself.",
   BRANCH_LAYER:
-    "Review Briggs, Stewart, and Philips connections across Trussville / Jefferson County, including the 9-child sibling group, 'Eddie' alias check, and Frank Johnson surname variance.",
+    "Briggs, Stewart and Philips connections across Trussville / Jefferson County — the nine-child sibling group, the 'Eddie' alias question, and Frank Johnson surname variance.",
 };
 
 function flattenNodes(
@@ -189,7 +195,7 @@ function flattenNodes(
 export default function DynasticRootPage() {
   const [selectedNodeId, setSelectedNodeId] = useState<string>(DYNASTIC_ROOT_TREE.id);
   const [activeOverlay, setActiveOverlay] = useState<OverlayType>("LEGAL_ESTATE");
-  const [viewMode, setViewMode] = useState<"TREEGRID" | "SPATIAL_MAP">("TREEGRID");
+  const [viewMode, setViewMode] = useState<"TREEGRID" | "SPATIAL_MAP" | "DESK">("TREEGRID");
   const [statusFilter, setStatusFilter] = useState<"ALL" | VerificationStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -253,14 +259,20 @@ export default function DynasticRootPage() {
 
   return (
     <main className="min-h-screen bg-[#090E0C] text-[#E8EDE9] p-6 font-sans">
+      {/* Header */}
       <header className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/25 pb-4 mb-6">
-        <div>
-          <p className="text-xs font-mono uppercase tracking-widest text-[#D4AF37]">
-            Keep &gt; Dynastic Root · Estate · Heirship · Heritage · v1.3.0
-          </p>
-          <h1 className="text-2xl font-semibold text-[#FFE57F]">
-            Dynastic Root — Interactive Lineage, Evidence Gate & Estate Console
-          </h1>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full border border-[#D4AF37]/40 bg-[#0F1815] flex items-center justify-center text-[#D4AF37] text-xs font-mono tracking-widest">
+            DR
+          </div>
+          <div>
+            <p className="text-xs font-mono uppercase tracking-widest text-[#D4AF37]">
+              Keep &gt; Dynastic Root · Estate · Heirship · Heritage · v1.3.0
+            </p>
+            <h1 className="text-2xl font-semibold text-[#FFE57F]">
+              Dynastic Root — Interactive Lineage, Evidence Gate & Estate Console
+            </h1>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -283,17 +295,22 @@ export default function DynasticRootPage() {
           <button
             type="button"
             onClick={() =>
-              setViewMode((m) => (m === "TREEGRID" ? "SPATIAL_MAP" : "TREEGRID"))
+              setViewMode((m) =>
+                m === "TREEGRID" ? "SPATIAL_MAP" : m === "SPATIAL_MAP" ? "DESK" : "TREEGRID"
+              )
             }
             className="px-3 py-1.5 rounded-full text-xs font-mono bg-[#182620] border border-[#D4AF37]/50 text-[#FFE57F]"
           >
             {viewMode === "TREEGRID"
-              ? "View: WCAG Treegrid → Spatial Map"
-              : "View: Spatial Map → Treegrid"}
+              ? "Treegrid → Spatial"
+              : viewMode === "SPATIAL_MAP"
+              ? "Spatial → Desk"
+              : "Desk → Treegrid"}
           </button>
         </div>
       </header>
 
+      {/* Overlay guidance */}
       <section className="max-w-7xl mx-auto mb-6 bg-[#0F1815] border border-[#D4AF37]/25 rounded-xl p-4 text-xs font-mono text-[#E8EDE9]">
         <span className="text-[#D4AF37] uppercase mr-2">
           Overlay Focus ({activeOverlay}):
@@ -301,6 +318,7 @@ export default function DynasticRootPage() {
         <span>{OVERLAY_BRIEF[activeOverlay]}</span>
       </section>
 
+      {/* Metrics */}
       <section className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <div className="bg-[#0F1815] border border-[#D4AF37]/25 rounded-xl p-4">
           <div className="text-xs font-mono text-[#9FB0A6]">TOTAL LINEAGE NODES</div>
@@ -333,10 +351,11 @@ export default function DynasticRootPage() {
       </section>
 
       <section className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Main view area */}
         <div className="lg:col-span-2 bg-[#0F1815] border border-[#D4AF37]/25 rounded-xl p-4">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 className="text-sm font-mono uppercase tracking-wider text-[#D4AF37]">
-              Active Overlay: {activeOverlay}
+              {viewMode === "DESK" ? "Working Desk" : `Active Overlay: ${activeOverlay}`}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               {(["ALL", "ETCHED_GOLD", "PROFOUND_GLOW", "PENDING"] as const).map(
@@ -365,7 +384,7 @@ export default function DynasticRootPage() {
             </div>
           </div>
 
-          {viewMode === "TREEGRID" ? (
+          {viewMode === "TREEGRID" && (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
@@ -416,7 +435,9 @@ export default function DynasticRootPage() {
                 </tbody>
               </table>
             </div>
-          ) : (
+          )}
+
+          {viewMode === "SPATIAL_MAP" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {filteredEntries.map(({ node }) => {
                 const isSelected = selectedNode.id === node.id;
@@ -439,17 +460,93 @@ export default function DynasticRootPage() {
                     </div>
                     <div className="font-semibold text-[#FFE57F] mt-1">{node.name}</div>
                     <div className="text-xs text-[#9FB0A6] mt-0.5">{node.branchRole}</div>
+                    <div className="mt-3 h-16 rounded-lg border border-dashed border-[#D4AF37]/30 bg-[#090E0C]/60 flex items-center justify-center text-[10px] font-mono text-[#9FB0A6]">
+                      {node.crestPlaceholder || "Crest / Image Slot"}
+                    </div>
                   </button>
                 );
               })}
             </div>
           )}
+
+          {viewMode === "DESK" && (
+            <div className="space-y-4">
+              <div className="bg-[#090E0C] border border-[#D4AF37]/20 rounded-xl p-5">
+                <div className="text-xs font-mono uppercase tracking-wider text-[#D4AF37] mb-3">
+                  Working Desk — Selected Line
+                </div>
+                <div className="flex gap-4 items-start">
+                  <div className="w-24 h-24 rounded-xl border border-dashed border-[#D4AF37]/40 bg-[#0F1815] flex items-center justify-center text-[10px] font-mono text-[#9FB0A6] text-center px-2">
+                    {selectedNode.crestPlaceholder || "Upload Crest"}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-[#FFE57F]">
+                      {selectedNode.name}
+                    </h3>
+                    <p className="text-xs text-[#9FB0A6] mt-1">{selectedNode.title}</p>
+                    <p className="text-xs font-mono text-[#E8EDE9] mt-2">
+                      {selectedNode.location}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#090E0C] border border-[#D4AF37]/20 rounded-xl p-5">
+                <div className="text-xs font-mono uppercase tracking-wider text-[#D4AF37] mb-3">
+                  Scroll of Records
+                </div>
+                <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
+                  {selectedNode.recordChecklist.map((item) => {
+                    const done = Boolean(checkedItems[item.id]);
+                    return (
+                      <div
+                        key={item.id}
+                        className="border border-[#D4AF37]/15 rounded-lg p-3 bg-[#0F1815]/80"
+                      >
+                        <label className="flex items-start gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={done}
+                            onChange={() => toggleChecklistItem(item.id)}
+                            className="mt-1"
+                          />
+                          <span className="text-xs">
+                            <span className="block font-medium text-[#E8EDE9]">
+                              {item.label}
+                            </span>
+                            <span className="block text-[#9FB0A6] font-mono text-[11px] mt-0.5">
+                              {item.sourceTarget}
+                            </span>
+                          </span>
+                        </label>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bg-[#090E0C] border border-[#D4AF37]/20 rounded-xl p-5">
+                <div className="text-xs font-mono uppercase tracking-wider text-[#D4AF37] mb-2">
+                  Image / Document Space
+                </div>
+                <div className="h-28 rounded-lg border border-dashed border-[#D4AF37]/30 flex items-center justify-center text-xs font-mono text-[#9FB0A6]">
+                  Place for scanned records, photographs, or crest uploads
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
+        {/* Inspector */}
         <aside className="bg-[#0F1815] border border-[#D4AF37]/25 rounded-xl p-4 space-y-3">
           <div className="text-xs font-mono uppercase tracking-wider text-[#D4AF37]">
             Node Inspector · {selectedNode.branchRole}
           </div>
+
+          <div className="w-full h-20 rounded-xl border border-dashed border-[#D4AF37]/30 bg-[#090E0C]/60 flex items-center justify-center text-[10px] font-mono text-[#9FB0A6]">
+            {selectedNode.crestPlaceholder || "Crest / Seal Slot"}
+          </div>
+
           <h3 className="text-lg font-semibold text-[#FFE57F]">{selectedNode.name}</h3>
           <p className="text-xs text-[#9FB0A6]">{selectedNode.title}</p>
           {selectedNode.location && (
@@ -457,6 +554,7 @@ export default function DynasticRootPage() {
               Location: {selectedNode.location}
             </p>
           )}
+
           <div className="text-xs font-mono bg-[#090E0C] border border-[#D4AF37]/20 rounded-lg p-3 space-y-1">
             <div>Seed Status: {selectedNode.status}</div>
             <div>
@@ -475,6 +573,7 @@ export default function DynasticRootPage() {
               {selectedNode.position[1]}, {selectedNode.position[2]})
             </div>
           </div>
+
           <p className="text-sm text-[#E8EDE9] leading-relaxed">{selectedNode.notes}</p>
 
           <div className="border-t border-[#D4AF37]/15 pt-3 space-y-2">
